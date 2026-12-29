@@ -104,3 +104,5 @@ then updates the EC2 server. One-time setup:
 4. In the Actions tab, open "Test and deploy" and choose "Run workflow".
 
 Do not edit files directly on the server, or the next `git pull` may fail.
+
+
