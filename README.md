@@ -4,10 +4,17 @@ A small Express app for practising Node.js deployment on Amazon Linux 2023.
 
 | Route | Returns |
 | --- | --- |
-| `/` | HTML page |
+| `/` | Web page with a task list |
 | `/health` | `{"status":"ok"}` |
-| `/api/info` | Server hostname and Node.js version |
+| `/api/info` | App version, hostname, Node.js version, uptime |
 | `/api/hello/<name>` | JSON greeting |
+| `GET /api/tasks` | All tasks |
+| `POST /api/tasks` | Adds a task, body `{"title":"..."}` |
+| `PATCH /api/tasks/<id>` | Switches a task between done and not done |
+| `DELETE /api/tasks/<id>` | Deletes a task |
+
+Tasks are saved in `data/tasks.json` on the server. That file is not in Git.
+There is no login, so anyone who can open the page can change the tasks.
 
 ## 1. Install Node.js and Git
 
