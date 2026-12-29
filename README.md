@@ -89,3 +89,18 @@ git pull
 npm ci
 pm2 restart node-app
 ```
+
+## Automatic deployment
+
+Every push to `main` runs `.github/workflows/deploy.yml`: it tests the app,
+then updates the EC2 server. One-time setup:
+
+1. On the server, as root: `git pull`, then `bash scripts/setup-deploy.sh`.
+2. In the GitHub repository, under Settings > Secrets and variables > Actions,
+   add `EC2_SSH_KEY` (the key the script prints) and `EC2_HOST` (the server's
+   public IP).
+3. In the EC2 security group, allow SSH (port 22) from `0.0.0.0/0`, because
+   GitHub's servers do not have a fixed address.
+4. In the Actions tab, open "Test and deploy" and choose "Run workflow".
+
+Do not edit files directly on the server, or the next `git pull` may fail.

@@ -1,0 +1,49 @@
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Start the app and check it answers
+        run: |
+          node app.js &
+          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused http://localhost:3000/health
+          curl -fsS http://localhost:3000/api/tasks
+
+  deploy:
+    needs: test
+    # Only deploy code that is on main, never code from a pull request
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # One deployment at a time
+    concurrency: deploy
+    timeout-minutes: 10
+    env:
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+    steps:
+      - name: Deploy to EC2
+        run: |
+          if [ -z "$EC2_HOST" ] || [ -z "$EC2_SSH_KEY" ]; then
+            echo "::warning::Not deployed: add the EC2_HOST and EC2_SSH_KEY secrets first"
+            exit 0
+          fi
+          mkdir -p ~/.ssh
+          (umask 077; printf '%s\n' "$EC2_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key)
+          # The server runs its deploy command, whatever is asked for here
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=20 \
+            -o StrictHostKeyChecking=accept-new "ec2-user@$EC2_HOST" deploy
