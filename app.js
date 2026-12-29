@@ -12,7 +12,7 @@ const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, "data", "tasks.j
 const MAX_TASKS = 100;
 
 // Edit this list to change the default tasks.
-const DEFAULT_TASKS = ["Go for a walk", "Do a workout", "Play a random game", "Read a book"];
+const DEFAULT_TASKS = ["Go for a walk", "Do a workout", "Play a random game", "Read a book","Cleaning the Desk"];
 
 // Adds any default task that is not already in the list.
 function addDefaults(tasks) {
