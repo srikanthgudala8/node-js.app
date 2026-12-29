@@ -1,0 +1,240 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* Registered so the sky can fade between colours */
+@property --sky-top { syntax: "<color>"; inherits: true; initial-value: #a9d8f5; }
+@property --sky-low { syntax: "<color>"; inherits: true; initial-value: #fbe3b0; }
+@property --hill { syntax: "<color>"; inherits: true; initial-value: #1d6648; }
+@property --hill-far { syntax: "<color>"; inherits: true; initial-value: #5fa97f; }
+
+:root {
+  --ink: #14284b;
+  --soft: #51617d;
+  --line: #cfdbe8;
+  --page: #f2f7fb;
+  --sun: #ffc21a;
+  --red: #b3261e;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1.125rem/1.5 "Bricolage Grotesque", system-ui, sans-serif;
+}
+
+.column { width: min(100% - 2.5rem, 42rem); margin-inline: auto; }
+
+:focus-visible { outline: 3px solid #2166d1; outline-offset: 3px; }
+
+/* The day: phase is set in main.js from the share of tasks done */
+.scene {
+  --p: 0;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(var(--sky-top), var(--sky-low) 62%);
+  transition: --sky-top 1.2s, --sky-low 1.2s, --hill 1.2s, --hill-far 1.2s;
+}
+.scene[data-phase="midday"]  { --sky-top: #4fb0ec; --sky-low: #c9ebfb; }
+.scene[data-phase="evening"] { --sky-top: #6d7fd0; --sky-low: #ffb765; --hill: #1c5443; --hill-far: #67886b; }
+.scene[data-phase="night"]   { --sky-top: #101a44; --sky-low: #38488c; --hill: #12362f; --hill-far: #25524d; }
+
+.sky { position: relative; height: clamp(9rem, 26vh, 14rem); }
+
+.sun, .moon {
+  position: absolute;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: -2.25rem 0 0 -2.25rem;
+  border-radius: 50%;
+}
+.sun {
+  left: calc(12% + 76% * var(--p));
+  top: var(--sun-top, 85%);
+  background: var(--sun);
+  box-shadow: 0 0 0 0.9rem rgb(255 194 26 / 0.28);
+  transition: left 1s var(--ease), top 1s var(--ease);
+}
+.moon {
+  left: 72%;
+  top: 170%;
+  box-shadow: inset -1.1rem -0.5rem 0 0 #f4f1d8;
+  transition: top 1.2s var(--ease);
+}
+.stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s;
+  background-image:
+    radial-gradient(circle at 22px 34px, #fff 1.5px, transparent 2px),
+    radial-gradient(circle at 118px 92px, #fff 1px, transparent 1.5px),
+    radial-gradient(circle at 176px 26px, #fff 2px, transparent 2.5px),
+    radial-gradient(circle at 74px 138px, #fff 1px, transparent 1.5px);
+  background-size: 210px 160px;
+}
+[data-phase="night"] .sun { top: 190%; }
+[data-phase="night"] .moon { top: 42%; }
+[data-phase="night"] .stars { opacity: 0.85; }
+
+.hills { position: relative; display: block; width: 100%; height: 6rem; margin-top: -3rem; }
+.hill-back { fill: var(--hill-far); }
+.hill-front { fill: var(--hill); }
+
+.ground { position: relative; margin-top: -1px; padding: 0.25rem 0 2rem; background: var(--hill); color: #fff; }
+h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 9vw, 4.25rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+#progress { margin: 0.6rem 0 0; font-size: 1.25rem; }
+
+/* Add a task */
+main { padding-top: 2rem; }
+form label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+.field { display: flex; gap: 0.6rem; }
+input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid #7488a5;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+.field button {
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--sun);
+  font-weight: 650;
+  transition: background 0.15s, transform 0.1s;
+}
+.field button:hover { background: #ffd04d; }
+.field button:active { transform: translateY(2px); }
+
+#message { min-height: 1.7rem; margin: 0.5rem 0 0; color: var(--soft); }
+#message.error { color: var(--red); font-weight: 600; }
+
+/* The list */
+#tasks { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+#tasks li { display: flex; align-items: center; border-bottom: 1px solid var(--line); overflow: hidden; }
+#tasks label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 0.9rem 0.25rem;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+#tasks input {
+  appearance: none;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin: 0;
+  border: 2px solid #7488a5;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.35s var(--ease);
+}
+#tasks input:focus-visible { outline-offset: -5px; }
+#tasks label:hover input { border-color: #d99a00; box-shadow: inset 0 0 0 4px rgb(255 194 26 / 0.45); }
+#tasks input::after {
+  content: "";
+  width: 0.85rem;
+  height: 0.45rem;
+  margin-top: -0.2rem;
+  border: solid var(--ink);
+  border-width: 0 0 3px 3px;
+  transform: rotate(-45deg) scale(0);
+  transition: transform 0.3s var(--ease);
+}
+#tasks input:checked { background: var(--sun); border-color: #d99a00; }
+#tasks input:checked::after { transform: rotate(-45deg) scale(1); }
+
+.name {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  background: linear-gradient(currentColor, currentColor) 0 55% / 0 2px no-repeat;
+  transition: background-size 0.4s var(--ease), color 0.3s;
+}
+.wrap { min-width: 0; }
+input:checked + .wrap .name { background-size: 100% 2px; color: var(--soft); }
+
+.remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--soft);
+  transition: background 0.15s, color 0.15s;
+}
+.remove:hover { background: #fbe4e2; color: var(--red); }
+.remove:focus-visible { outline-offset: -3px; }
+.remove svg { width: 1.1rem; height: 1.1rem; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+
+#empty { padding: 1.5rem 0; color: var(--soft); }
+#empty[hidden] { display: none; }
+#defaults {
+  margin-top: 1.25rem;
+  padding: 0.6rem 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--sun);
+  text-underline-offset: 0.3em;
+}
+#defaults:hover { text-decoration-color: var(--ink); }
+
+footer { padding: 2.5rem 0 2rem; color: var(--soft); font-size: 0.95rem; }
+
+/* Phones: the sky stays at the top while the list scrolls */
+@media (max-width: 859px) {
+  .sky { height: 8rem; }
+  .sun, .moon { width: 3.5rem; height: 3.5rem; margin: -1.75rem 0 0 -1.75rem; }
+  .hills { height: 4rem; margin-top: -2.25rem; }
+  .ground { padding-bottom: 1.1rem; }
+  #progress { margin-top: 0.3rem; font-size: 1.125rem; }
+}
+@media (max-width: 859px) and (min-height: 600px) {
+  .scene { position: sticky; top: 0; z-index: 1; }
+}
+
+/* Computers: the sky fills the left side, the list scrolls on the right */
+@media (min-width: 860px) {
+  body { display: grid; grid-template-columns: 44% 1fr; }
+  .scene { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; }
+  .sky { flex: 1; height: auto; }
+  .hills { height: 9rem; margin-top: -5rem; }
+  .ground { padding: 0.5rem 0 3.5rem; }
+  .sun, .moon { width: 6rem; height: 6rem; margin: -3rem 0 0 -3rem; }
+  .column { width: min(100% - 5rem, 38rem); }
+  main { padding-top: 3.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
