@@ -10,8 +10,12 @@ A small Express app for practising Node.js deployment on Amazon Linux 2023.
 | `/api/hello/<name>` | JSON greeting |
 | `GET /api/tasks` | All tasks |
 | `POST /api/tasks` | Adds a task, body `{"title":"..."}` |
+| `POST /api/tasks/defaults` | Adds any missing default tasks |
 | `PATCH /api/tasks/<id>` | Switches a task between done and not done |
 | `DELETE /api/tasks/<id>` | Deletes a task |
+
+A new install starts with four default tasks. Change them in `DEFAULT_TASKS`
+in `app.js`.
 
 Tasks are saved in `data/tasks.json` on the server. That file is not in Git.
 There is no login, so anyone who can open the page can change the tasks.

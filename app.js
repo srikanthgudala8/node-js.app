@@ -11,8 +11,23 @@ const PORT = process.env.PORT || 3000;
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, "data", "tasks.json");
 const MAX_TASKS = 100;
 
+// Edit this list to change the default tasks.
+const DEFAULT_TASKS = ["Go for a walk", "Do a workout", "Play a random game", "Read a book"];
+
+// Adds any default task that is not already in the list.
+function addDefaults(tasks) {
+  let id = tasks.reduce((max, task) => Math.max(max, task.id), 0);
+  for (const title of DEFAULT_TASKS) {
+    if (tasks.length < MAX_TASKS && !tasks.some((task) => task.title === title)) {
+      tasks.push({ id: ++id, title, done: false });
+    }
+  }
+  return tasks;
+}
+
 function loadTasks() {
-  if (!fs.existsSync(DATA_FILE)) return [];
+  // First run: start with the default tasks.
+  if (!fs.existsSync(DATA_FILE)) return addDefaults([]);
   return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
 }
 
@@ -72,6 +87,13 @@ app.post("/api/tasks", (req, res) => {
   tasks.push(task);
   saveTasks(tasks);
   res.status(201).json(task);
+});
+
+// Put back any missing default tasks
+app.post("/api/tasks/defaults", (req, res) => {
+  const tasks = addDefaults(loadTasks());
+  saveTasks(tasks);
+  res.json(tasks);
 });
 
 // Switch a task between done and not done

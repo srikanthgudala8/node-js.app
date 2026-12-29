@@ -29,6 +29,7 @@
   </form>
   <p id="error" role="alert"></p>
   <ul id="tasks"></ul>
+  <button type="button" id="defaults">Add default tasks</button>
 
   <script>
     const list = document.getElementById("tasks");
@@ -83,6 +84,8 @@
         input.value = "";
       });
     };
+
+    document.getElementById("defaults").onclick = () => run(() => api("/api/tasks/defaults", "POST"));
 
     run(async () => {
       const info = await api("/api/info");
